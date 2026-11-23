@@ -107,6 +107,12 @@ install_llvm_in_home() {
   for driver in clang clang++; do
     printf '%s\n' '-fuse-ld=lld' > "$bin/$driver.cfg"
   done
+  # For the same reason the system binutils cannot index this LLVM's bitcode, so an archive of
+  # `-flto` objects built with them has no symbols to link against. LLVM's archive tools read both
+  # bitcode and native objects.
+  for tool in ar ranlib nm; do
+    ln -sf "$bin/llvm-$tool" "$HOME/.local/bin/$tool"
+  done
 }
 
 if [[ $install_mode == none ]]; then
